@@ -1,0 +1,54 @@
+# ============ 前端 ============
+node_modules/
+dist/
+.next/
+.nuxt/
+.output/
+*.local
+
+# ============ 后端 (Maven) ============
+target/
+*.jar
+*.class
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# ============ 测试相关（不随代码提交） ============
+src/test/
+**/*Test*.java
+**/*Spec*.java
+*.spec.js
+*.test.js
+__tests__/
+coverage/
+.pytest_cache/
+*.pyc
+
+# ============ Python 脚本 / 虚拟环境 ============
+*.py
+venv/
+.venv/
+__pycache__/
+
+# ============ IDE / 编辑器 ============
+.idea/
+.vscode/
+*.iml
+*.iws
+*.sw*
+.settings/
+
+# ============ 系统文件 ============
+.DS_Store
+Thumbs.db
+*.tmp
+
+# ============ 环境变量（私钥保护） ============
+.env
+
+# ============ 日志 ============
+*.log
+logs/
+
+# ============ Docker 数据目录 ============
+docker/mysql/data/

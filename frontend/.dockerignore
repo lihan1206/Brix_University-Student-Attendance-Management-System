@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+# 测试相关无需打包
+__tests__/
+coverage/
+*.spec.js
+*.test.js

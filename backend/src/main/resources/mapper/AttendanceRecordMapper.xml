@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.attendance.mapper.AttendanceRecordMapper">
+
+    <select id="selectPageWithDetail" resultType="java.util.Map">
+        SELECT
+            ar.id,
+            ar.student_id,
+            s.student_no,
+            s.name AS student_name,
+            s.class_name,
+            ar.course_id,
+            c.course_no,
+            c.course_name,
+            ar.attendance_date,
+            ar.attendance_time,
+            ar.status,
+            ar.remark,
+            ar.import_batch,
+            ar.created_at
+        FROM attendance_records ar
+        LEFT JOIN students s ON ar.student_id = s.id
+        LEFT JOIN courses c ON ar.course_id = c.id
+        <where>
+            <if test="studentId != null">AND ar.student_id = #{studentId}</if>
+            <if test="courseId != null">AND ar.course_id = #{courseId}</if>
+            <if test="status != null and status != ''">AND ar.status = #{status}</if>
+            <if test="startDate != null and startDate != ''">AND ar.attendance_date >= #{startDate}</if>
+            <if test="endDate != null and endDate != ''">AND ar.attendance_date &lt;= #{endDate}</if>
+        </where>
+        ORDER BY ar.attendance_date DESC, ar.id DESC
+    </select>
+
+    <select id="selectStatsByCourse" resultType="java.util.Map">
+        SELECT
+            s.id AS student_id,
+            s.student_no,
+            s.name AS student_name,
+            s.class_name,
+            COUNT(CASE WHEN ar.status = '出勤' THEN 1 END) AS present_count,
+            COUNT(CASE WHEN ar.status = '迟到' THEN 1 END) AS late_count,
+            COUNT(CASE WHEN ar.status = '早退' THEN 1 END) AS early_leave_count,
+            COUNT(CASE WHEN ar.status = '缺勤' THEN 1 END) AS absent_count,
+            COUNT(ar.id) AS total_count
+        FROM students s
+        LEFT JOIN attendance_records ar ON s.id = ar.student_id
+            <if test="courseId != null">AND ar.course_id = #{courseId}</if>
+            <if test="startDate != null and startDate != ''">AND ar.attendance_date >= #{startDate}</if>
+            <if test="endDate != null and endDate != ''">AND ar.attendance_date &lt;= #{endDate}</if>
+        <where>
+            <if test="courseId != null">
+                EXISTS (SELECT 1 FROM attendance_records ar2 WHERE ar2.student_id = s.id AND ar2.course_id = #{courseId})
+            </if>
+        </where>
+        GROUP BY s.id, s.student_no, s.name, s.class_name
+        ORDER BY absent_count DESC
+    </select>
+
+    <select id="selectStatsByStudent" resultType="java.util.Map">
+        SELECT
+            c.id AS course_id,
+            c.course_no,
+            c.course_name,
+            COUNT(CASE WHEN ar.status = '出勤' THEN 1 END) AS present_count,
+            COUNT(CASE WHEN ar.status = '迟到' THEN 1 END) AS late_count,
+            COUNT(CASE WHEN ar.status = '早退' THEN 1 END) AS early_leave_count,
+            COUNT(CASE WHEN ar.status = '缺勤' THEN 1 END) AS absent_count,
+            COUNT(ar.id) AS total_count
+        FROM courses c
+        LEFT JOIN attendance_records ar ON c.id = ar.course_id AND ar.student_id = #{studentId}
+        <where>
+            <if test="courseId != null">c.id = #{courseId}</if>
+        </where>
+        GROUP BY c.id, c.course_no, c.course_name
+    </select>
+
+</mapper>
